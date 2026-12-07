@@ -1481,10 +1481,11 @@ const firebaseConfig = {
     function setFormEnabled(enabled) {
       formEnabledState = !!enabled;
       document.querySelectorAll("input, select, textarea, button").forEach(el => {
-        if ([
+        if (el.classList.contains("branch-picker-option") || [
           "exportExcelBtn", "exportPdfBtn", "newClosingBtn",
           "historyBranch", "historyMonth", "historyDate",
-          "branch", "branchPickerButton", "branchCodeInput", "branchCodeVerify", "branchCodeCancel"
+          "branch", "branchPickerButton", "branchPickerCancel",
+          "branchCodeInput", "branchCodeVerify", "branchCodeCancel"
         ].includes(el.id)) return;
         el.disabled = !formEnabledState;
       });
