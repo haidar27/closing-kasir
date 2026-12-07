@@ -297,6 +297,8 @@
     .branch-code-input::placeholder { color:#cbd5e1; letter-spacing:6px; }
     .branch-code-error { min-height:18px; margin-top:8px; color:#b91c1c; font-size:11px; font-weight:700; }
     .branch-modal-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:14px; }
+    .reset-history-card { width:min(430px,100%); }
+    .reset-history-description { margin:12px 0 18px; color:#64748b; font-size:12px; line-height:1.6; }
 
     .footer-note { text-align:center; color:var(--muted); font-size:11px; margin-top:18px; }
 
@@ -667,7 +669,10 @@
               <div>
                 <h3>History Closing</h3>
               </div>
-              <span id="historyCount" class="status" style="background:#f1f5f9;color:#334155;">0 data</span>
+              <div style="display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;">
+                <button id="resetAllHistoryBtn" class="btn btn-danger" type="button" disabled>Reset Semua Riwayat</button>
+                <span id="historyCount" class="status" style="background:#f1f5f9;color:#334155;">0 data</span>
+              </div>
             </div>
             <div class="card-body">
               <div class="history-tools">
@@ -733,6 +738,18 @@
     </div>
   </div>
 
+  <div id="resetHistoryModal" class="branch-modal" aria-hidden="true">
+    <div class="branch-modal-card reset-history-card" role="dialog" aria-modal="true" aria-labelledby="resetHistoryTitle">
+      <div class="branch-modal-icon">⚠️</div>
+      <h3 id="resetHistoryTitle">Reset Semua Riwayat Closing?</h3>
+      <p class="reset-history-description">Seluruh riwayat closing K. Ruang Kuphi yang tersimpan di Firebase akan dihapus permanen. Form closing saat ini juga akan dikosongkan. Tindakan ini tidak dapat dibatalkan.</p>
+      <div class="branch-modal-actions">
+        <button id="resetHistoryCancel" class="btn btn-secondary" type="button">Batal</button>
+        <button id="resetHistoryConfirm" class="btn btn-danger" type="button" style="background:#b91c1c;color:#fff;border-color:#b91c1c;">Ya, Reset Semua</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
   <div id="loadingOverlay" class="loading-overlay">
     <div class="spinner-card"><span class="spinner"></span><span id="loadingText">Menyimpan data…</span></div>
@@ -742,7 +759,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
     import {
-      initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, getDoc, getDocs, deleteDoc,
+      initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, getDoc, getDocs, getDocsFromServer, deleteDoc, writeBatch,
       onSnapshot, query, where, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
@@ -1485,7 +1502,8 @@ const firebaseConfig = {
           "exportExcelBtn", "exportPdfBtn", "newClosingBtn",
           "historyBranch", "historyMonth", "historyDate",
           "branch", "branchPickerButton", "branchPickerCancel",
-          "branchCodeInput", "branchCodeVerify", "branchCodeCancel"
+          "branchCodeInput", "branchCodeVerify", "branchCodeCancel",
+          "resetHistoryCancel", "resetHistoryConfirm"
         ].includes(el.id)) return;
         el.disabled = !formEnabledState;
       });
@@ -2470,6 +2488,70 @@ const firebaseConfig = {
       }
     }
 
+    function openResetHistoryModal() {
+      const branch = authorizedBranch;
+      if (!branchAuthorized || !branch || $("branch").value !== branch) {
+        showToast("Verifikasi cabang terlebih dahulu untuk mereset riwayat.", "warn");
+        return;
+      }
+      $("resetHistoryModal").classList.add("show");
+      $("resetHistoryModal").setAttribute("aria-hidden", "false");
+    }
+
+    function closeResetHistoryModal() {
+      $("resetHistoryModal").classList.remove("show");
+      $("resetHistoryModal").setAttribute("aria-hidden", "true");
+    }
+
+    async function resetAllHistory() {
+      const branch = authorizedBranch;
+      if (!db || !authUser) {
+        showToast("Firebase belum siap. Tidak ada riwayat yang dihapus.", "error", 4000);
+        return;
+      }
+      if (!branchAuthorized || !branch || $("branch").value !== branch) {
+        closeResetHistoryModal();
+        showToast("Verifikasi cabang terlebih dahulu untuk mereset riwayat.", "warn");
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast("Koneksi internet diperlukan untuk mereset seluruh riwayat.", "warn", 4000);
+        return;
+      }
+
+      closeResetHistoryModal();
+      setLoading(true, "Menghapus semua riwayat closing…");
+      try {
+        const resetQuery = query(
+          collection(db, "closings"),
+          where("branchId", "==", branchStorageId(branch))
+        );
+        const snapshot = await getDocsFromServer(resetQuery);
+        const records = snapshot.docs;
+        let deletedCount = 0;
+
+        for (let index = 0; index < records.length; index += 450) {
+          const batchRecords = records.slice(index, index + 450);
+          const batch = writeBatch(db);
+          batchRecords.forEach(record => batch.delete(record.ref));
+          await batch.commit();
+          deletedCount += batchRecords.length;
+        }
+
+        if (unsubscribeCurrent) { unsubscribeCurrent(); unsubscribeCurrent = null; }
+        resetForm(localDateKey(), branch);
+        setFormEnabled(true);
+        historyPage = 1;
+        subscribeHistory();
+        showToast(`Semua riwayat closing berhasil direset. ${deletedCount} data dihapus.`, "success", 4200);
+      } catch (err) {
+        handleFirebaseError(err, "Firestore reset all closing history");
+        showToast(`Gagal mereset riwayat: ${err.message || "periksa Firebase"}`, "error", 5500);
+      } finally {
+        setLoading(false);
+      }
+    }
+
     async function setupFirebase() {
       if (!firebaseConfigured() || !auth || !db) {
         $("historyList").innerHTML = `<div class="empty">Firebase belum tersambung.</div>`;
@@ -2506,6 +2588,7 @@ const firebaseConfig = {
       });
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && $("branchPickerModal").classList.contains("show")) closeBranchPicker();
+        if (e.key === "Escape" && $("resetHistoryModal").classList.contains("show")) closeResetHistoryModal();
       });
       $("branchCodeVerify").addEventListener("click", verifyBranchCode);
       $("branchCodeCancel").addEventListener("click", () => closeBranchCodeModal(false));
@@ -2593,6 +2676,12 @@ const firebaseConfig = {
         const date = $("historyDate").value;
         if (date) $("historyMonth").value = date.slice(0, 7);
         subscribeHistory();
+      });
+      $("resetAllHistoryBtn").addEventListener("click", openResetHistoryModal);
+      $("resetHistoryCancel").addEventListener("click", closeResetHistoryModal);
+      $("resetHistoryConfirm").addEventListener("click", resetAllHistory);
+      $("resetHistoryModal").addEventListener("click", (e) => {
+        if (e.target === $("resetHistoryModal")) closeResetHistoryModal();
       });
       $("addOperationalBtn").addEventListener("click", () => addRow("operational"));
       $("addMealBtn").addEventListener("click", () => addRow("meal"));
