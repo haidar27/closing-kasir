@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#7f1d1d" />
   <meta name="description" content="Sistem Closing Harian Kasir realtime berbasis Firebase." />
-  <meta name="application-name" content="closing abben" />
+  <meta name="application-name" content="K.close" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="closing abben" />
+  <meta name="apple-mobile-web-app-title" content="K.close" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/closing-abben.svg" />
   <link rel="apple-touch-icon" href="./icons/closing-abben-192.png" />
-  <title>Closing Kasir • Realtime</title>
+  <title>K.close • Closing Kasir</title>
 
   <!-- Export libraries -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
@@ -27,8 +27,8 @@
       --line: #dbe4ed;
       --text: #1e293b;
       --muted: #64748b;
-      --primary: #0f766e;
-      --primary-dark: #115e59;
+      --primary: #dc2626;
+      --primary-dark: #b91c1c;
       --success: #15803d;
       --warning: #b45309;
       --danger: #b91c1c;
@@ -52,7 +52,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(15, 23, 42, .97);
+      background: rgba(69, 10, 10, .97);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(255,255,255,.08);
       color: #fff;
@@ -69,9 +69,9 @@
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-mark {
       width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, #0d9488, #0f766e);
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
       display: grid; place-items: center; font-weight: 900;
-      box-shadow: 0 8px 20px rgba(15,118,110,.24);
+      box-shadow: 0 8px 20px rgba(185,28,28,.28);
       flex: 0 0 auto;
     }
     .brand h1 { margin: 0; font-size: 17px; letter-spacing: .2px; }
@@ -94,7 +94,7 @@
       margin-bottom: 18px;
     }
     .hero-card {
-      background: linear-gradient(135deg, #0f172a, #0f766e);
+      background: linear-gradient(135deg, #450a0a, #b91c1c);
       color: #fff; border-radius: 24px; padding: 26px;
       box-shadow: var(--shadow); overflow: hidden; position: relative;
     }
@@ -132,7 +132,7 @@
       width:100%; border:1px solid #cbd5e1; border-radius:12px; background:#fff;
       color:var(--text); outline:none; transition:.16s ease; padding:11px 12px;
     }
-    input:focus, select:focus, textarea:focus { border-color: #0d9488; box-shadow: 0 0 0 4px rgba(13,148,136,.14); }
+    input:focus, select:focus, textarea:focus { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,.14); }
     input[disabled], select[disabled] { background:#f1f5f9; color:#94a3b8; cursor:not-allowed; }
     .money { text-align:right; font-variant-numeric: tabular-nums; }
     .money-input { font-variant-numeric: tabular-nums; }
@@ -151,7 +151,7 @@
     }
     .stat .label { color:var(--muted); font-size:11px; margin-bottom:6px; }
     .stat .value { font-size:19px; font-weight:850; letter-spacing:-.3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .stat.primary { background:#ecfdf5; border-color:#a7f3d0; }
+    .stat.primary { background:#fef2f2; border-color:#fecaca; }
     .stat.success { background:#f0fdf4; border-color:#bbf7d0; }
     .stat.warning { background:#fffbeb; border-color:#fde68a; }
     .stat.danger { background:#fef2f2; border-color:#fecaca; }
@@ -173,7 +173,7 @@
       border:1px dashed #94a3b8; background:#fff; color:#334155; padding:9px 12px; border-radius:11px;
       font-weight:700; font-size:12px;
     }
-    .add-btn:hover { border-color:#0d9488; color:var(--primary); background:#f0fdfa; }
+    .add-btn:hover { border-color:#ef4444; color:var(--primary); background:#fef2f2; }
 
     .hint {
       display:flex; gap:10px; align-items:flex-start; padding:12px 14px; background:#f8fafc; border:1px solid var(--line); border-radius:12px;
@@ -196,13 +196,21 @@
 
     .history-tools { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .history-list { display:grid; gap:10px; max-height: 680px; overflow:auto; padding-right:3px; }
+    .history-pagination { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px; margin-top:14px; }
+    .history-page-btn {
+      min-width:34px; height:34px; padding:0 9px; border:1px solid var(--line); border-radius:10px;
+      background:#fff; color:var(--text); font-size:12px; font-weight:800;
+    }
+    .history-page-btn:hover:not(:disabled) { border-color:var(--primary); color:var(--primary); }
+    .history-page-btn.active { border-color:var(--primary); background:var(--primary); color:#fff; }
+    .history-page-btn:disabled { opacity:.4; cursor:not-allowed; }
     .history-item {
       border:1px solid var(--line); background:#fff; border-radius:14px; padding:13px;
       display:grid; grid-template-columns: 1fr auto; gap:10px; cursor:pointer;
       transition:.15s ease;
     }
     .history-item:hover { border-color:#94a3b8; box-shadow:0 6px 16px rgba(15,23,42,.06); }
-    .history-item.active { border-color:#0d9488; background:#f0fdfa; }
+    .history-item.active { border-color:#ef4444; background:#fef2f2; }
     .history-date { font-weight:850; font-size:13px; }
     .history-meta { color:var(--muted); font-size:11px; margin-top:3px; }
     .history-amount { text-align:right; font-weight:850; font-size:13px; }
@@ -237,7 +245,7 @@
     }
     .loading-overlay.show { display:grid; }
     .spinner-card { background:#fff; border-radius:16px; padding:18px 20px; box-shadow:var(--shadow); display:flex; align-items:center; gap:12px; font-size:12px; font-weight:750; }
-    .spinner { width:18px; height:18px; border:3px solid #dbeafe; border-top-color:#0f766e; border-radius:50%; animation:spin .7s linear infinite; }
+    .spinner { width:18px; height:18px; border:3px solid #dbeafe; border-top-color:#dc2626; border-radius:50%; animation:spin .7s linear infinite; }
     @keyframes spin { to { transform:rotate(360deg); } }
 
 
@@ -252,10 +260,10 @@
     }
     .branch-modal-icon {
       width:48px; height:48px; margin:0 auto 12px; border-radius:15px; display:grid; place-items:center;
-      background:#f0fdfa; font-size:22px;
+      background:#fef2f2; font-size:22px;
     }
     .branch-modal-card h3 { margin:0; font-size:18px; color:#36343d; }
-    .branch-modal-branch { margin:6px 0 20px; font-size:14px; font-weight:800; color:#0f766e; }
+    .branch-modal-branch { margin:6px 0 20px; font-size:14px; font-weight:800; color:#dc2626; }
     .branch-modal-card label { display:block; text-align:left; margin-bottom:7px; font-size:12px; font-weight:800; color:#4d4956; }
     .branch-code-input { text-align:center; letter-spacing:8px; font-size:22px; font-weight:800; }
     .branch-code-input::placeholder { color:#cbd5e1; letter-spacing:6px; }
@@ -395,15 +403,14 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
-          <div class="brand-mark" aria-label="Logo Closing Abben" role="img">
-            <svg viewBox="0 0 48 48" width="25" height="25" aria-hidden="true">
-              <rect x="9" y="6" width="30" height="36" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
-              <path d="M15 15h18M15 22h18M15 29h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-              <path d="M28 29h6M31 26v6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+          <div class="brand-mark" aria-label="Logo K.close" role="img">
+            <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
+              <text x="5" y="37" font-family="Arial, sans-serif" font-size="39" font-weight="900" fill="#fff">C</text>
+              <text x="19" y="35" font-family="Arial, sans-serif" font-size="31" font-weight="900" fill="#fff" stroke="#991b1b" stroke-width="1.2" paint-order="stroke">K</text>
             </svg>
           </div>
           <div>
-            <h1>Closing Kasir</h1>
+            <h1>K.close</h1>
           </div>
         </div>
         <div class="topbar-actions">
@@ -649,6 +656,7 @@
               <div id="historyList" class="history-list">
                 <div class="empty">Hubungkan Firebase untuk melihat histori closing.</div>
               </div>
+              <div id="historyPagination" class="history-pagination" aria-label="Halaman histori closing"></div>
             </div>
           </article>
         </aside>
@@ -709,18 +717,12 @@ const firebaseConfig = {
        ==============================================================
     */
     const BRANCHES = [
-      "Ayahanda",
-      "Setiabudi",
-      "Ringroad",
-      "Wahid Hasyim"
+      "Ruang Kuphi"
     ];
 
     // Kode akses cabang ditetapkan langsung oleh sistem.
     const BRANCH_ACCESS_CODES = {
-      "Ayahanda": "2727",
-      "Setiabudi": "2727",
-      "Ringroad": "2727",
-      "Wahid Hasyim": "2727"
+      "Ruang Kuphi": "1515"
     };
 
     const TZ = "Asia/Jakarta";
@@ -748,6 +750,8 @@ const firebaseConfig = {
     let authorizedBranch = "";
     let pendingBranch = "";
     let branchCodeResolver = null;
+    let historyPage = 1;
+    const HISTORY_PAGE_SIZE = 7;
 
     const operationalRows = [];
     const mealRows = [];
@@ -932,8 +936,16 @@ const firebaseConfig = {
       return String(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "branch";
     }
 
+    function branchStorageId(branch) {
+      return branch === "Ruang Kuphi" ? "wahid-hasyim" : sanitizeId(branch);
+    }
+
+    function normalizeBranchRecord(record) {
+      return record?.branch === "Wahid Hasyim" ? { ...record, branch: "Ruang Kuphi" } : record;
+    }
+
     function documentId(branch, dateKey) {
-      return `${sanitizeId(branch)}__${dateKey}`;
+      return `${branchStorageId(branch)}__${dateKey}`;
     }
 
     function escapeHtml(str) {
@@ -1103,7 +1115,7 @@ const firebaseConfig = {
         // yang benar-benar lebih lama dari tanggal yang sedang dikerjakan.
         const previousQuery = query(
           collection(db, "closings"),
-          where("branchId", "==", sanitizeId(branch))
+          where("branchId", "==", branchStorageId(branch))
         );
         const snapshot = await getDocs(previousQuery);
         if (requestId !== previousBrokenMoneyRequestId) return null;
@@ -1490,7 +1502,7 @@ const firebaseConfig = {
         schemaVersion: 8,
         dateKey,
         monthKey,
-        branchId: sanitizeId(branch),
+        branchId: branchStorageId(branch),
         branch,
         cashierName: $("cashierName").value.trim(),
         supervisorName: $("supervisorName").value.trim(),
@@ -1621,6 +1633,7 @@ const firebaseConfig = {
     }
 
     function applyRecord(record) {
+      record = normalizeBranchRecord(record);
       isHydrating = true;
       previousBrokenMoneyRecord = null;
       previousBrokenMoneyRequestId++;
@@ -1785,6 +1798,7 @@ const firebaseConfig = {
     }
 
     function subscribeHistory() {
+      historyPage = 1;
       if (unsubscribeHistory) { unsubscribeHistory(); unsubscribeHistory = null; }
       const branch = branchAuthorized && authorizedBranch && $("branch").value === authorizedBranch
         ? authorizedBranch
@@ -1806,7 +1820,7 @@ const firebaseConfig = {
         $("historyDate").value = "";
       }
       const activeDate = $("historyDate").value || "";
-      const q = query(collection(db, "closings"), where("branchId", "==", sanitizeId(branch)));
+      const q = query(collection(db, "closings"), where("branchId", "==", branchStorageId(branch)));
       unsubscribeHistory = onSnapshot(q, { includeMetadataChanges: true }, (snapshot) => {
         // Abaikan callback listener lama apabila cabang yang aktif sudah berubah.
         if (!branchAuthorized || authorizedBranch !== branch || $("branch").value !== branch || $("historyBranch").value !== branch) return;
@@ -1815,7 +1829,7 @@ const firebaseConfig = {
           const data = snap.data();
           if (data.monthKey !== month) return;
           if (activeDate && data.dateKey !== activeDate) return;
-          records.push({ ...data, id: snap.id });
+          records.push({ ...normalizeBranchRecord(data), id: snap.id });
         });
         records.sort((a,b) => String(b.dateKey).localeCompare(String(a.dateKey)));
         renderHistory(records);
@@ -1830,14 +1844,22 @@ const firebaseConfig = {
       });
     }
     function renderHistory(records) {
+      const pagination = $("historyPagination");
       $("historyCount").textContent = `${records.length} data`;
       if (!records.length) {
         const selectedDate = $("historyDate").value;
         const rangeLabel = selectedDate ? formatDateKey(selectedDate) : formatMonthKey($("historyMonth").value);
         $("historyList").innerHTML = `<div class="empty">Belum ada closing pada ${escapeHtml(rangeLabel)} untuk ${escapeHtml($("historyBranch").value)}.</div>`;
+        pagination.innerHTML = "";
         return;
       }
-      $("historyList").innerHTML = records.map(record => `
+
+      const pageCount = Math.ceil(records.length / HISTORY_PAGE_SIZE);
+      historyPage = Math.min(Math.max(1, historyPage), pageCount);
+      const pageStart = (historyPage - 1) * HISTORY_PAGE_SIZE;
+      const pageRecords = records.slice(pageStart, pageStart + HISTORY_PAGE_SIZE);
+
+      $("historyList").innerHTML = pageRecords.map(record => `
         <div class="history-item ${record.id === activeDocId ? "active" : ""}" data-id="${escapeHtml(record.id)}">
           <div>
             <div class="history-date">${escapeHtml(formatDateKey(record.dateKey))}</div>
@@ -1847,6 +1869,24 @@ const firebaseConfig = {
           <div class="history-amount">${money(record.totals?.totalSales || 0)}</div>
         </div>
       `).join("");
+
+      pagination.innerHTML = pageCount > 1 ? `
+        <button class="history-page-btn" type="button" data-page="${historyPage - 1}" ${historyPage === 1 ? "disabled" : ""} aria-label="Halaman sebelumnya">‹</button>
+        ${Array.from({ length: pageCount }, (_, index) => index + 1).map(page => `
+          <button class="history-page-btn ${page === historyPage ? "active" : ""}" type="button" data-page="${page}" aria-current="${page === historyPage ? "page" : "false"}">${page}</button>
+        `).join("")}
+        <button class="history-page-btn" type="button" data-page="${historyPage + 1}" ${historyPage === pageCount ? "disabled" : ""} aria-label="Halaman berikutnya">›</button>
+      ` : "";
+
+      pagination.querySelectorAll(".history-page-btn").forEach(button => {
+        button.addEventListener("click", () => {
+          const nextPage = Number(button.dataset.page);
+          if (!Number.isInteger(nextPage) || nextPage < 1 || nextPage > pageCount || nextPage === historyPage) return;
+          historyPage = nextPage;
+          renderHistory(records);
+        });
+      });
+
       $("historyList").querySelectorAll(".history-item").forEach(item => {
         item.addEventListener("click", async () => {
           const id = item.dataset.id;
@@ -2219,7 +2259,7 @@ const firebaseConfig = {
         // Ambil seluruh histori cabang ini; laporan setelah tanggal aktif tidak dimasukkan.
         const historyQuery = query(
           collection(db, "closings"),
-          where("branchId", "==", sanitizeId(record.branch))
+          where("branchId", "==", branchStorageId(record.branch))
         );
         const historySnapshot = await getDocs(historyQuery);
         const recordsByDate = new Map();

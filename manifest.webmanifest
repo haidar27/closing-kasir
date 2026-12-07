@@ -1,13 +1,13 @@
 {
   "id": "./",
-  "name": "closing abben",
-  "short_name": "closing abben",
-  "description": "Sistem Closing Harian Kasir realtime berbasis Firebase.",
+  "name": "K.close",
+  "short_name": "K.close",
+  "description": "Sistem Closing Harian Kasir K.close realtime berbasis Firebase.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fbf7f7",
-  "theme_color": "#7a232a",
+  "background_color": "#fff7f7",
+  "theme_color": "#b91c1c",
   "icons": [
     {
       "src": "./icons/closing-abben-192.png",
