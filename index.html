@@ -134,6 +134,34 @@
     }
     input:focus, select:focus, textarea:focus { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,.14); }
     input[disabled], select[disabled] { background:#f1f5f9; color:#94a3b8; cursor:not-allowed; }
+    .branch-picker-trigger {
+      width:100%; min-height:43px; border:1px solid #cbd5e1; border-radius:12px; background:#fff;
+      color:var(--text); outline:none; transition:.16s ease; padding:11px 12px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left;
+    }
+    .branch-picker-trigger:hover, .branch-picker-trigger:focus-visible {
+      border-color:#ef4444; box-shadow:0 0 0 4px rgba(239,68,68,.12);
+    }
+    .branch-picker-trigger.has-value { font-weight:750; }
+    .branch-picker-chevron { color:#64748b; font-size:17px; line-height:1; }
+    .branch-picker-description { margin:7px 0 18px; color:#64748b; font-size:12px; }
+    .branch-picker-options { display:grid; gap:9px; }
+    .branch-picker-option {
+      width:100%; display:flex; align-items:center; gap:12px; padding:12px;
+      text-align:left; border:1px solid #fecaca; border-radius:14px; background:#fff7f7;
+      color:#1e293b; transition:.15s ease;
+    }
+    .branch-picker-option:hover { background:#fee2e2; border-color:#ef4444; transform:translateY(-1px); }
+    .branch-picker-option-mark {
+      width:42px; height:42px; flex:0 0 auto; display:grid; place-items:center;
+      border-radius:12px; background:#b91c1c; color:#fff; font-size:13px; font-weight:900;
+    }
+    .branch-picker-option-copy { display:grid; gap:3px; min-width:0; }
+    .branch-picker-option-copy strong { font-size:13px; }
+    .branch-picker-option-copy small { color:#64748b; font-size:11px; }
+    .branch-picker-option-arrow { margin-left:auto; color:#b91c1c; font-size:24px; line-height:1; }
+    .branch-picker-actions { grid-template-columns:1fr; }
+
     .money { text-align:right; font-variant-numeric: tabular-nums; }
     .money-input { font-variant-numeric: tabular-nums; }
 
@@ -450,8 +478,12 @@
                   <div id="futureNote" class="locked-note">Tanggal yang belum berlangsung terkunci. Pilih hari ini atau tanggal sebelumnya.</div>
                 </div>
                 <div class="field">
-                  <label for="branch">Cabang</label>
-                  <select id="branch"></select>
+                  <label for="branchPickerButton">Cabang</label>
+                  <button id="branchPickerButton" class="branch-picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false">
+                    <span id="branchPickerValue">Pilih Cabang</span>
+                    <span class="branch-picker-chevron" aria-hidden="true">⌄</span>
+                  </button>
+                  <select id="branch" aria-hidden="true" tabindex="-1" style="display:none"></select>
                 </div>
                 <div class="field">
                   <label for="cashierName">Nama Kasir</label>
@@ -665,6 +697,27 @@
   </div>
 
 
+  <div id="branchPickerModal" class="branch-modal branch-picker-modal" aria-hidden="true">
+    <div class="branch-modal-card branch-picker-card" role="dialog" aria-modal="true" aria-labelledby="branchPickerTitle">
+      <div class="branch-modal-icon">🏢</div>
+      <h3 id="branchPickerTitle">Pilih Cabang</h3>
+      <p class="branch-picker-description">Pilih cabang yang ingin dibuka.</p>
+      <div id="branchPickerOptions" class="branch-picker-options">
+        <button id="branchPickerOption" class="branch-picker-option" type="button">
+          <span class="branch-picker-option-mark">KC</span>
+          <span class="branch-picker-option-copy">
+            <strong>K. Ruang Kuphi</strong>
+            <small>Cabang aktif</small>
+          </span>
+          <span class="branch-picker-option-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+      <div class="branch-modal-actions branch-picker-actions">
+        <button id="branchPickerCancel" class="btn btn-secondary" type="button">Batal</button>
+      </div>
+    </div>
+  </div>
+
   <div id="branchCodeModal" class="branch-modal" aria-hidden="true">
     <div class="branch-modal-card" role="dialog" aria-modal="true" aria-labelledby="branchCodeTitle">
       <div class="branch-modal-icon">🔐</div>
@@ -717,12 +770,12 @@ const firebaseConfig = {
        ==============================================================
     */
     const BRANCHES = [
-      "Ruang Kuphi"
+      "K. Ruang Kuphi"
     ];
 
     // Kode akses cabang ditetapkan langsung oleh sistem.
     const BRANCH_ACCESS_CODES = {
-      "Ruang Kuphi": "1515"
+      "K. Ruang Kuphi": "1515"
     };
 
     const TZ = "Asia/Jakarta";
@@ -787,6 +840,34 @@ const firebaseConfig = {
 
     function currentMonthKey() {
       return localDateKey().slice(0, 7);
+    }
+
+    function updateBranchPickerLabel() {
+      const branch = $("branch").value;
+      $("branchPickerValue").textContent = branch || "Pilih Cabang";
+      $("branchPickerButton").classList.toggle("has-value", !!branch);
+    }
+
+    function openBranchPicker() {
+      $("branchPickerModal").classList.add("show");
+      $("branchPickerModal").setAttribute("aria-hidden", "false");
+      $("branchPickerButton").setAttribute("aria-expanded", "true");
+    }
+
+    function closeBranchPicker() {
+      $("branchPickerModal").classList.remove("show");
+      $("branchPickerModal").setAttribute("aria-hidden", "true");
+      $("branchPickerButton").setAttribute("aria-expanded", "false");
+      $("branchPickerButton").focus();
+    }
+
+    function chooseBranchFromPicker(branch) {
+      closeBranchPicker();
+      const main = $("branch");
+      const changed = main.value !== branch;
+      main.value = branch;
+      updateBranchPickerLabel();
+      if (changed) main.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
     function openBranchCodeModal(branch) {
@@ -937,11 +1018,15 @@ const firebaseConfig = {
     }
 
     function branchStorageId(branch) {
-      return branch === "Ruang Kuphi" ? "wahid-hasyim" : sanitizeId(branch);
+      return ["Wahid Hasyim", "Ruang Kuphi", "K. Ruang Kuphi"].includes(branch)
+        ? "wahid-hasyim"
+        : sanitizeId(branch);
     }
 
     function normalizeBranchRecord(record) {
-      return record?.branch === "Wahid Hasyim" ? { ...record, branch: "Ruang Kuphi" } : record;
+      return ["Wahid Hasyim", "Ruang Kuphi"].includes(record?.branch)
+        ? { ...record, branch: "K. Ruang Kuphi" }
+        : record;
     }
 
     function documentId(branch, dateKey) {
@@ -1373,6 +1458,17 @@ const firebaseConfig = {
       history.value = "";
       history.placeholder = "Pilih dan verifikasi cabang";
       main.value = "";
+      updateBranchPickerLabel();
+      $("branchPickerOptions").innerHTML = BRANCHES.map(branch => `
+        <button class="branch-picker-option" type="button" data-branch="${escapeHtml(branch)}">
+          <span class="branch-picker-option-mark">KC</span>
+          <span class="branch-picker-option-copy">
+            <strong>${escapeHtml(branch)}</strong>
+            <small>Cabang aktif</small>
+          </span>
+          <span class="branch-picker-option-arrow" aria-hidden="true">›</span>
+        </button>
+      `).join("");
     }
 
     function defaultFormRows() {
@@ -1388,7 +1484,7 @@ const firebaseConfig = {
         if ([
           "exportExcelBtn", "exportPdfBtn", "newClosingBtn",
           "historyBranch", "historyMonth", "historyDate",
-          "branch", "branchCodeInput", "branchCodeVerify", "branchCodeCancel"
+          "branch", "branchPickerButton", "branchCodeInput", "branchCodeVerify", "branchCodeCancel"
         ].includes(el.id)) return;
         el.disabled = !formEnabledState;
       });
@@ -1465,6 +1561,7 @@ const firebaseConfig = {
       previousBrokenMoneyRequestId++;
       $("closingDate").value = dateKey;
       $("branch").value = branch;
+      updateBranchPickerLabel();
       $("cashierName").value = "";
       $("supervisorName").value = "";
       setRupiahInputValue("incomeCash", "");
@@ -1654,6 +1751,7 @@ const firebaseConfig = {
       activeDocId = record.id || documentId(record.branch, record.dateKey);
       $("closingDate").value = record.dateKey || localDateKey();
       $("branch").value = record.branch || BRANCHES[0];
+      updateBranchPickerLabel();
       $("cashierName").value = record.cashierName || "";
       $("supervisorName").value = record.supervisorName || "";
       setRupiahInputValue("incomeCash", record.income?.cash || "");
@@ -1754,6 +1852,7 @@ const firebaseConfig = {
 
       isHydrating = true;
       $("branch").value = record.branch;
+      updateBranchPickerLabel();
       $("closingDate").value = record.dateKey || localDateKey();
       isHydrating = false;
       localStorage.setItem("closingKasirBranch", record.branch);
@@ -2395,6 +2494,18 @@ const firebaseConfig = {
     }
 
     function bindEvents() {
+      $("branchPickerButton").addEventListener("click", openBranchPicker);
+      $("branchPickerOptions").addEventListener("click", (e) => {
+        const option = e.target.closest("[data-branch]");
+        if (option) chooseBranchFromPicker(option.dataset.branch);
+      });
+      $("branchPickerCancel").addEventListener("click", closeBranchPicker);
+      $("branchPickerModal").addEventListener("click", (e) => {
+        if (e.target === $("branchPickerModal")) closeBranchPicker();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && $("branchPickerModal").classList.contains("show")) closeBranchPicker();
+      });
       $("branchCodeVerify").addEventListener("click", verifyBranchCode);
       $("branchCodeCancel").addEventListener("click", () => closeBranchCodeModal(false));
       $("branchCodeInput").addEventListener("input", (e) => {
@@ -2449,6 +2560,7 @@ const firebaseConfig = {
         if (!ok) {
           isHydrating = true;
           $("branch").value = previousBranch;
+          updateBranchPickerLabel();
           isHydrating = false;
           branchAuthorized = !!previousBranch && authorizedBranch === previousBranch;
           if (!previousBranch) {
